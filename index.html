@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="DONE. — A daily ledger for what you actually accomplished. Log your end-of-day proof of work and track patterns over time." />
+  <meta name="theme-color" content="#0A0A0F" />
+  <title>DONE. — What did you actually get done today?</title>
+
+  <!-- Google Fonts: Inter + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════
+       ONBOARDING OVERLAY (shown on first launch only)
+  ═══════════════════════════════════════════════════ -->
+  <div id="onboarding-overlay" class="onboarding-overlay" hidden aria-modal="true" role="dialog" aria-label="Welcome to DONE.">
+    <div class="onboarding-bg-gradient"></div>
+    <div class="onboarding-panel">
+      <div class="onboarding-logo">DONE.</div>
+      <p class="onboarding-tagline">A daily ledger for what you actually accomplished.</p>
+      <ul class="onboarding-list" aria-label="What you will log each day">
+        <li>
+          <span class="onboarding-icon onboarding-icon--green" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.5 12L13 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span>3 things you finished</span>
+        </li>
+        <li>
+          <span class="onboarding-icon onboarding-icon--amber" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="7" y="3" width="2" height="6" rx="1" fill="currentColor"/><rect x="7" y="11" width="2" height="2" rx="1" fill="currentColor"/></svg>
+          </span>
+          <span>1 thing that blocked you</span>
+        </li>
+        <li>
+          <span class="onboarding-icon onboarding-icon--blue" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 4h10M3 8h7M3 12h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </span>
+          <span>1 note for tomorrow-you</span>
+        </li>
+      </ul>
+      <p class="onboarding-philosophy">That's it. No planning. No scheduling. Just proof.</p>
+      <div class="onboarding-name-row">
+        <label for="onboarding-name" class="onboarding-name-label">What should we call you? <span class="onboarding-optional">(optional)</span></label>
+        <input
+          id="onboarding-name"
+          type="text"
+          class="onboarding-name-input"
+          placeholder="Your first name or handle..."
+          maxlength="30"
+          autocomplete="given-name"
+          aria-label="Your name (optional)"
+        />
+      </div>
+      <button id="onboarding-start-btn" class="btn btn--primary btn--full onboarding-cta">
+        Start Logging
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       KEYBOARD SHORTCUTS MODAL
+  ═══════════════════════════════════════════════════ -->
+  <div id="shortcuts-modal" class="modal-overlay" hidden aria-modal="true" role="dialog" aria-label="Keyboard shortcuts">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <span class="modal-title">Keyboard Shortcuts</span>
+        <button id="shortcuts-close-btn" class="modal-close" aria-label="Close shortcuts">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <table class="shortcuts-table" aria-label="List of keyboard shortcuts">
+        <tbody>
+          <tr><td><kbd>1</kbd></td><td>Go to Today</td></tr>
+          <tr><td><kbd>2</kbd></td><td>Go to Log</td></tr>
+          <tr><td><kbd>3</kbd></td><td>Go to Week</td></tr>
+          <tr><td><kbd>4</kbd></td><td>Go to Insights</td></tr>
+          <tr><td><kbd>Ctrl</kbd> <kbd>Enter</kbd></td><td>Save today's entry</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Close modal / collapse entry</td></tr>
+          <tr><td><kbd>?</kbd></td><td>Toggle this panel</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       CLEAR DATA CONFIRMATION MODAL
+  ═══════════════════════════════════════════════════ -->
+  <div id="clear-modal" class="modal-overlay" hidden aria-modal="true" role="dialog" aria-label="Clear all data confirmation">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <span class="modal-title">Clear All Data</span>
+        <button id="clear-modal-close" class="modal-close" aria-label="Close">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <p class="modal-body-text">This will permanently delete all your entries and settings from this browser. This cannot be undone.</p>
+      <div class="modal-actions">
+        <button id="clear-cancel-btn" class="btn btn--secondary">Cancel</button>
+        <button id="clear-confirm-btn" class="btn btn--destructive">Delete Everything</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       TOOLTIP (global, positioned by JS)
+  ═══════════════════════════════════════════════════ -->
+  <div id="global-tooltip" class="tooltip" hidden role="tooltip"></div>
+
+  <!-- ═══════════════════════════════════════════════════
+       APP SHELL
+  ═══════════════════════════════════════════════════ -->
+  <div class="app-shell">
+
+    <!-- ─── TOP NAVIGATION ─── -->
+    <nav class="nav" aria-label="Main navigation">
+      <div class="nav__inner">
+
+        <!-- Logo -->
+        <a href="#today" class="nav__logo" aria-label="DONE. — Go to Today">DONE.</a>
+
+        <!-- Nav Links -->
+        <ul class="nav__links" role="list">
+          <li>
+            <a href="#today" class="nav__link" data-route="today" aria-label="Today">
+              <span class="nav__link-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="9" y="2" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="9" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="9" y="9" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/></svg>
+              </span>
+              <span class="nav__link-text">Today</span>
+            </a>
+          </li>
+          <li>
+            <a href="#log" class="nav__link" data-route="log" aria-label="Log">
+              <span class="nav__link-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 4h10M3 8h10M3 12h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              </span>
+              <span class="nav__link-text">Log</span>
+            </a>
+          </li>
+          <li>
+            <a href="#week" class="nav__link" data-route="week" aria-label="Week">
+              <span class="nav__link-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="5" width="2" height="8" rx="1" fill="currentColor"/><rect x="5.5" y="3" width="2" height="10" rx="1" fill="currentColor"/><rect x="9" y="6" width="2" height="7" rx="1" fill="currentColor"/><rect x="12.5" y="4" width="2" height="9" rx="1" fill="currentColor"/></svg>
+              </span>
+              <span class="nav__link-text">Week</span>
+            </a>
+          </li>
+          <li>
+            <a href="#insights" class="nav__link" data-route="insights" aria-label="Insights">
+              <span class="nav__link-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 14c1-3 2.5-5 4-6s3-1 4-3 .5-4 2-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="14" cy="3" r="1.5" fill="currentColor"/></svg>
+              </span>
+              <span class="nav__link-text">Insights</span>
+            </a>
+          </li>
+        </ul>
+
+        <!-- Right side controls -->
+        <div class="nav__controls">
+          <!-- Today completion dot -->
+          <div id="nav-status-dot" class="nav__status-dot" title="Today's entry status" aria-label="Today's entry not yet completed"></div>
+
+          <!-- Settings gear -->
+          <button id="settings-btn" class="nav__icon-btn" aria-label="Settings and data export">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M2.93 2.93l1.06 1.06M12.01 12.01l1.06 1.06M13.07 2.93l-1.06 1.06M3.99 12.01l-1.06 1.06" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </button>
+
+          <!-- Keyboard shortcut hint -->
+          <button id="shortcuts-btn" class="nav__icon-btn" aria-label="Keyboard shortcuts (press ?)">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M5 7.5h1M8 7.5h1M11 7.5h1M5 10h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sliding active indicator -->
+      <div id="nav-indicator" class="nav__indicator" aria-hidden="true"></div>
+    </nav>
+
+    <!-- ─── SETTINGS PANEL ─── -->
+    <div id="settings-panel" class="settings-panel" hidden aria-label="Settings panel">
+      <div class="settings-panel__inner">
+        <div class="settings-panel__header">
+          <span class="settings-panel__title">Settings & Data</span>
+          <button id="settings-close-btn" class="modal-close" aria-label="Close settings">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div id="settings-username-row" class="settings-row">
+          <label for="settings-name-input" class="settings-label">Your name</label>
+          <input id="settings-name-input" type="text" class="settings-input" placeholder="First name or handle" maxlength="30" aria-label="Your name" />
+        </div>
+        <div class="settings-divider"></div>
+        <button id="export-btn" class="btn btn--secondary btn--full">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 1v8M4 6l3 3 3-3M2 10v1a1 1 0 001 1h8a1 1 0 001-1v-1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Export Data as JSON
+        </button>
+        <label class="btn btn--secondary btn--full settings-import-label" style="cursor:pointer;" tabindex="0" role="button" aria-label="Import JSON data">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 9V1M4 4l3-3 3 3M2 10v1a1 1 0 001 1h8a1 1 0 001-1v-1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Import JSON
+          <input id="import-input" type="file" accept=".json" style="display:none;" aria-label="Import JSON file" />
+        </label>
+        <div class="settings-divider"></div>
+        <button id="clear-data-btn" class="btn btn--destructive btn--full">Clear All Data</button>
+      </div>
+    </div>
+    <div id="settings-backdrop" class="settings-backdrop" hidden></div>
+
+    <!-- ─── MAIN CONTENT (Router target) ─── -->
+    <main id="app" class="app-content" role="main" aria-live="polite" aria-atomic="true"></main>
+
+  </div><!-- /.app-shell -->
+
+  <script src="app.js"></script>
+</body>
+</html>
