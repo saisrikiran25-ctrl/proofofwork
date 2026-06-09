@@ -1094,7 +1094,7 @@ function renderWeekView(offset) {
         </section>
 
         <!-- Blocker breakdown & Tomorrow notes columns -->
-        <div style="display: grid; grid-template-columns: 1fr; gap: var(--space-5); margin-top: var(--space-5);">
+        <div class="week-layout-split">
           <!-- Blockers Card -->
           <section class="chart-section" aria-label="Blockers frequency chart">
             <h2 class="chart-section__title">Blockers this week</h2>
@@ -1308,7 +1308,7 @@ function renderInsights() {
         `).join('')}
       </section>
 
-      <div style="display: grid; grid-template-columns: 1fr; gap: var(--space-5);">
+      <div class="insights-layout-split">
         <!-- Blocker tag cloud -->
         <section class="chart-section anim-item" style="animation-delay: 280ms" aria-label="Blocker tag cloud">
           <h2 class="chart-section__title">All-Time Blocker Frequencies</h2>

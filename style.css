@@ -171,7 +171,7 @@ svg { display: block; flex-shrink: 0; }
 }
 
 .nav__inner {
-  max-width: 960px;
+  max-width: 1280px;
   margin: 0 auto;
   padding: 0 var(--space-6);
   height: 100%;
@@ -381,7 +381,7 @@ svg { display: block; flex-shrink: 0; }
 }
 
 .page-container {
-  max-width: 680px;
+  max-width: 1280px;
   margin: 0 auto;
   padding: 0 var(--space-10);
 }
@@ -2190,6 +2190,99 @@ kbd {
 
   .post-save-actions { flex-direction: column; width: 100%; }
   .post-save-actions .btn { width: 100%; }
+}
+
+/* ───────────────────────────────────────────────────────────────────
+   SECTION 13.5 — DESKTOP WIDE VIEW GRID LAYOUTS (PC VIEW)
+   ─────────────────────────────────────────────────────────────────── */
+@media (min-width: 1024px) {
+  /* Today Page Grid Layout */
+  .entry-form {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: var(--space-6);
+    align-items: start;
+  }
+  
+  .entry-form > .save-btn-wrap {
+    grid-column: 1 / -1;
+  }
+
+  /* Readonly Entry Grid Layout */
+  .readonly-entry {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: var(--space-6);
+    align-items: start;
+  }
+
+  .readonly-entry__header {
+    grid-column: 1 / -1;
+  }
+
+  .readonly-entry > section:nth-of-type(1) {
+    grid-column: 1;
+    grid-row: 2 / span 2;
+  }
+
+  .readonly-entry > section:nth-of-type(2),
+  .readonly-entry > section:nth-of-type(3) {
+    grid-column: 2;
+  }
+
+  /* Log page specific layout to prevent excessive text line length stretching */
+  .log-ledger-wrap,
+  .log-header {
+    max-width: 900px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* Log expanded accordion layout */
+  .log-accordion__inner {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: var(--space-5) var(--space-6);
+  }
+
+  .log-accordion__top-row {
+    grid-column: 1 / -1;
+  }
+
+  .log-accordion__inner > .log-accordion__section:nth-child(2) {
+    grid-column: 1;
+    grid-row: 2 / span 2;
+  }
+
+  .log-accordion__inner > .log-accordion__section:nth-child(3),
+  .log-accordion__inner > .log-accordion__section:nth-child(4) {
+    grid-column: 2;
+  }
+
+  /* Week Page Grid Layout */
+  .week-heatmap__square {
+    max-width: 72px;
+  }
+
+  .week-layout-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-6);
+  }
+
+  /* Insights Page Grid Layout */
+  .insight-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+  }
+
+  .insights-layout-split {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: var(--space-6);
+    align-items: start;
+  }
 }
 
 /* ───────────────────────────────────────────────────────────────────
